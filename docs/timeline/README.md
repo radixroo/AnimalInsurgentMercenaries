@@ -22,193 +22,182 @@ task, written from [TEMPLATE.md](TEMPLATE.md) and derived from the design docs i
 | **Config** | Data/resource files the code or players consume (tags, recipes, models, loot tables, config defaults). | 4 |
 | **Integration** | Project and tooling changes needed before code or config work (Gradle, versions, Mixin). | 2 |
 
-## Dependency graph
+## Dependency overview
 
-Arrows point from a prerequisite to the task that needs it. Dashed arrows are optional prerequisites (the screens fall
-back to plain panels without the background art). Each column is one precedence level.
+The 45 tasks grouped into work areas. An arrow means tasks in the lower area build on tasks in the upper one; arrows
+already implied through another area are left out (for example, art also feeds the board, Broker and overlay, via
+*Items and tags*). Levels show which precedence numbers each area spans. Areas overlap in time — use the task numbers,
+not this chart, to pick the next task.
 
 ```mermaid
-flowchart LR
-  subgraph L01["Level 01"]
-    direction TB
-    t01_broker_texture["Broker Texture"]
-    t01_item_textures["Item Textures"]
-    t01_mercenary_board_model_and_texture["Mercenary Board Model and Texture"]
-    t01_mercenary_overlay_textures["Mercenary Overlay Textures"]
-    t01_project_setup["Project Setup"]
-    t01_screen_background_textures["Screen Background Textures"]
-  end
-  subgraph L02["Level 02"]
-    direction TB
-    t02_contract_domain_model["Contract Domain Model"]
-    t02_mixin_setup["Mixin Setup"]
-    t02_network_payload_infrastructure["Network Payload Infrastructure"]
-    t02_registry_scaffolding["Registry Scaffolding"]
-    t02_server_config["Server Config"]
-  end
-  subgraph L03["Level 03"]
-    direction TB
-    t03_broker_entity["Broker Entity"]
-    t03_entity_type_tags["Entity Type Tags"]
-    t03_job_book_and_contract_items["Job Book and Contract Items"]
-    t03_mercenary_saved_data["Mercenary Saved Data"]
-  end
-  subgraph L04["Level 04"]
-    direction TB
-    t04_contract_service["Contract Service"]
-    t04_item_tags_and_models["Item Tags and Models"]
-    t04_mercenary_board_block["Mercenary Board Block"]
-  end
-  subgraph L05["Level 05"]
-    direction TB
-    t05_board_menu_and_screen["Board Menu and Screen"]
-    t05_broker_spawning_and_lifecycle["Broker Spawning and Lifecycle"]
-    t05_debug_commands["Debug Commands"]
-    t05_job_book_snapshot["Job Book Snapshot"]
-    t05_mercenary_board_data_files["Mercenary Board Data Files"]
-  end
-  subgraph L06["Level 06"]
-    direction TB
-    t06_broker_trading["Broker Trading"]
-    t06_contract_clock["Contract Clock"]
-    t06_mercenary_framework["Mercenary Framework"]
-    t06_pinning_and_cancellation["Pinning and Cancellation"]
-  end
-  subgraph L07["Level 07"]
-    direction TB
-    t07_mercenary_death_and_orphans["Mercenary Death and Orphans"]
-    t07_mercenary_factions["Mercenary Factions"]
-    t07_mercenary_orders["Mercenary Orders"]
-    t07_mercenary_weapons["Mercenary Weapons"]
-  end
-  subgraph L08["Level 08"]
-    direction TB
-    t08_grace_effects["Grace Effects"]
-    t08_job_book_server_actions["Job Book Server Actions"]
-    t08_mercenary_targeting["Mercenary Targeting"]
-  end
-  subgraph L09["Level 09"]
-    direction TB
-    t09_blacklist_and_pvp_targeting["Blacklist and PvP Targeting"]
-    t09_dismissal["Dismissal"]
+flowchart TB
+  setup["Project setup<br/><small>2 tasks · levels 01–02</small>"]
+  art["Art assets<br/><small>5 tasks · level 01</small>"]
+  core["Core data, config, networking, clock<br/><small>8 tasks · levels 02–06</small>"]
+  items["Items and tags<br/><small>3 tasks · levels 03–04</small>"]
+  board["Mercenary Board and pinning<br/><small>4 tasks · levels 04–06</small>"]
+  broker["Broker<br/><small>3 tasks · levels 03–06</small>"]
+  merc["Merc core: Pillager and Vindicator<br/><small>6 tasks · levels 06–08</small>"]
+  book["Job Book data and actions<br/><small>2 tasks · levels 05–08</small>"]
+  types["Evoker, Witch, Ravager<br/><small>3 tasks · level 09</small>"]
+  life["Grace, dismissal, blacklist<br/><small>3 tasks · levels 08–09</small>"]
+  finish["Arrival, desertion, overlay, Job Book screen<br/><small>4 tasks · level 10</small>"]
+  polish["Lang review and balance<br/><small>2 tasks · level 11</small>"]
+
+  setup --> core
+  art --> items
+  core --> items
+  items --> board
+  board --> broker
+  items --> merc
+  board --> book
+  merc --> book
+  merc --> types
+  book --> life
+  life --> finish
+  types --> finish
+  broker --> polish
+  finish --> polish
+
+  classDef area fill:#eef2ff,stroke:#4338ca,color:#1e1b4b
+  classDef art fill:#fce7f3,stroke:#be185d,color:#3b0a22
+  class setup,core,items,board,broker,merc,book,types,life,finish,polish area
+  class art art
+```
+
+<details>
+<summary><strong>Full task graph</strong> (every task and direct prerequisite)</summary>
+
+Arrows point from a prerequisite to the task that needs it; arrows already implied by a longer path are omitted, so
+each task's *Prerequisites* section can list more than its arrows show. Dashed arrows are optional (the screens fall
+back to plain panels without the background art). The three hired types share all their prerequisites and dependents,
+so they are drawn as one box.
+
+```mermaid
+flowchart TB
+  t01_broker_texture["01 · Broker Texture"]
+  t01_item_textures["01 · Item Textures"]
+  t01_mercenary_board_model_and_texture["01 · Mercenary Board Model and Texture"]
+  t01_mercenary_overlay_textures["01 · Mercenary Overlay Textures"]
+  t01_project_setup["01 · Project Setup"]
+  t01_screen_background_textures["01 · Screen Background Textures"]
+  t02_contract_domain_model["02 · Contract Domain Model"]
+  t02_mixin_setup["02 · Mixin Setup"]
+  t02_network_payload_infrastructure["02 · Network Payload Infrastructure"]
+  t02_registry_scaffolding["02 · Registry Scaffolding"]
+  t02_server_config["02 · Server Config"]
+  t03_broker_entity["03 · Broker Entity"]
+  t03_entity_type_tags["03 · Entity Type Tags"]
+  t03_job_book_and_contract_items["03 · Job Book and Contract Items"]
+  t03_mercenary_saved_data["03 · Mercenary Saved Data"]
+  t04_contract_service["04 · Contract Service"]
+  t04_item_tags_and_models["04 · Item Tags and Models"]
+  t04_mercenary_board_block["04 · Mercenary Board Block"]
+  t05_board_menu_and_screen["05 · Board Menu and Screen"]
+  t05_broker_spawning_and_lifecycle["05 · Broker Spawning and Lifecycle"]
+  t05_debug_commands["05 · Debug Commands"]
+  t05_job_book_snapshot["05 · Job Book Snapshot"]
+  t05_mercenary_board_data_files["05 · Mercenary Board Data Files"]
+  t06_broker_trading["06 · Broker Trading"]
+  t06_contract_clock["06 · Contract Clock"]
+  t06_mercenary_framework["06 · Mercenary Framework"]
+  t06_pinning_and_cancellation["06 · Pinning and Cancellation"]
+  t07_mercenary_death_and_orphans["07 · Mercenary Death and Orphans"]
+  t07_mercenary_factions["07 · Mercenary Factions"]
+  t07_mercenary_orders["07 · Mercenary Orders"]
+  t07_mercenary_weapons["07 · Mercenary Weapons"]
+  t08_grace_effects["08 · Grace Effects"]
+  t08_job_book_server_actions["08 · Job Book Server Actions"]
+  t08_mercenary_targeting["08 · Mercenary Targeting"]
+  t09_blacklist_and_pvp_targeting["09 · Blacklist and PvP Targeting"]
+  t09_dismissal["09 · Dismissal"]
+  t10_desertion["10 · Desertion"]
+  t10_job_book_screen["10 · Job Book Screen"]
+  t10_mercenary_arrival["10 · Mercenary Arrival"]
+  t10_mercenary_overlay_layer["10 · Mercenary Overlay Layer"]
+  t11_balance_pass["11 · Balance Pass"]
+  t11_lang_copy_review["11 · Lang Copy Review"]
+  subgraph g09_hired_types["09 · Remaining merc types"]
+    direction LR
     t09_hired_evoker_and_vex["Hired Evoker and Vex"]
-    t09_hired_ravager["Hired Ravager"]
     t09_hired_witch["Hired Witch"]
-  end
-  subgraph L10["Level 10"]
-    direction TB
-    t10_desertion["Desertion"]
-    t10_job_book_screen["Job Book Screen"]
-    t10_mercenary_arrival["Mercenary Arrival"]
-    t10_mercenary_overlay_layer["Mercenary Overlay Layer"]
-  end
-  subgraph L11["Level 11"]
-    direction TB
-    t11_balance_pass["Balance Pass"]
-    t11_lang_copy_review["Lang Copy Review"]
+    t09_hired_ravager["Hired Ravager"]
   end
 
+  t08_mercenary_targeting --> g09_hired_types
   t01_project_setup --> t02_contract_domain_model
   t01_project_setup --> t02_mixin_setup
   t01_project_setup --> t02_network_payload_infrastructure
   t01_project_setup --> t02_registry_scaffolding
   t01_project_setup --> t02_server_config
+  t01_broker_texture --> t03_broker_entity
   t02_registry_scaffolding --> t03_broker_entity
   t02_server_config --> t03_broker_entity
-  t01_broker_texture --> t03_broker_entity
   t02_registry_scaffolding --> t03_entity_type_tags
+  t01_item_textures --> t03_job_book_and_contract_items
   t02_registry_scaffolding --> t03_job_book_and_contract_items
   t02_server_config --> t03_job_book_and_contract_items
-  t01_item_textures --> t03_job_book_and_contract_items
   t02_contract_domain_model --> t03_mercenary_saved_data
   t02_server_config --> t03_mercenary_saved_data
   t03_mercenary_saved_data --> t04_contract_service
   t03_job_book_and_contract_items --> t04_item_tags_and_models
-  t01_item_textures --> t04_item_tags_and_models
   t02_registry_scaffolding --> t04_mercenary_board_block
   t03_mercenary_saved_data --> t04_mercenary_board_block
-  t04_mercenary_board_block --> t05_board_menu_and_screen
-  t04_item_tags_and_models --> t05_board_menu_and_screen
+  t01_screen_background_textures -.-> t05_board_menu_and_screen
   t02_network_payload_infrastructure --> t05_board_menu_and_screen
   t04_contract_service --> t05_board_menu_and_screen
-  t01_screen_background_textures -.-> t05_board_menu_and_screen
+  t04_item_tags_and_models --> t05_board_menu_and_screen
+  t04_mercenary_board_block --> t05_board_menu_and_screen
   t03_broker_entity --> t05_broker_spawning_and_lifecycle
   t04_mercenary_board_block --> t05_broker_spawning_and_lifecycle
   t04_contract_service --> t05_debug_commands
   t02_network_payload_infrastructure --> t05_job_book_snapshot
-  t04_contract_service --> t05_job_book_snapshot
   t03_job_book_and_contract_items --> t05_job_book_snapshot
-  t04_mercenary_board_block --> t05_mercenary_board_data_files
+  t04_contract_service --> t05_job_book_snapshot
   t01_mercenary_board_model_and_texture --> t05_mercenary_board_data_files
-  t05_broker_spawning_and_lifecycle --> t06_broker_trading
+  t04_mercenary_board_block --> t05_mercenary_board_data_files
   t03_job_book_and_contract_items --> t06_broker_trading
-  t04_contract_service --> t06_broker_trading
+  t05_broker_spawning_and_lifecycle --> t06_broker_trading
   t05_debug_commands --> t06_broker_trading
-  t04_contract_service --> t06_contract_clock
   t05_debug_commands --> t06_contract_clock
-  t02_server_config --> t06_contract_clock
-  t04_contract_service --> t06_mercenary_framework
-  t05_debug_commands --> t06_mercenary_framework
   t03_entity_type_tags --> t06_mercenary_framework
-  t02_server_config --> t06_mercenary_framework
+  t05_debug_commands --> t06_mercenary_framework
   t05_board_menu_and_screen --> t06_pinning_and_cancellation
-  t04_contract_service --> t06_pinning_and_cancellation
-  t04_item_tags_and_models --> t06_pinning_and_cancellation
   t06_mercenary_framework --> t07_mercenary_death_and_orphans
-  t06_mercenary_framework --> t07_mercenary_factions
   t02_mixin_setup --> t07_mercenary_factions
+  t06_mercenary_framework --> t07_mercenary_factions
   t06_mercenary_framework --> t07_mercenary_orders
-  t06_mercenary_framework --> t07_mercenary_weapons
   t04_item_tags_and_models --> t07_mercenary_weapons
+  t06_mercenary_framework --> t07_mercenary_weapons
   t06_contract_clock --> t08_grace_effects
   t07_mercenary_orders --> t08_grace_effects
   t05_job_book_snapshot --> t08_job_book_server_actions
   t06_pinning_and_cancellation --> t08_job_book_server_actions
   t07_mercenary_orders --> t08_job_book_server_actions
-  t07_mercenary_orders --> t08_mercenary_targeting
   t07_mercenary_factions --> t08_mercenary_targeting
-  t03_entity_type_tags --> t08_mercenary_targeting
-  t08_mercenary_targeting --> t09_blacklist_and_pvp_targeting
+  t07_mercenary_orders --> t08_mercenary_targeting
   t08_job_book_server_actions --> t09_blacklist_and_pvp_targeting
+  t08_mercenary_targeting --> t09_blacklist_and_pvp_targeting
   t08_job_book_server_actions --> t09_dismissal
   t08_mercenary_targeting --> t09_dismissal
-  t08_mercenary_targeting --> t09_hired_evoker_and_vex
-  t07_mercenary_factions --> t09_hired_evoker_and_vex
-  t07_mercenary_orders --> t09_hired_evoker_and_vex
-  t08_mercenary_targeting --> t09_hired_ravager
-  t07_mercenary_factions --> t09_hired_ravager
-  t07_mercenary_orders --> t09_hired_ravager
-  t08_mercenary_targeting --> t09_hired_witch
-  t07_mercenary_factions --> t09_hired_witch
-  t07_mercenary_orders --> t09_hired_witch
+  g09_hired_types --> t10_desertion
   t06_contract_clock --> t10_desertion
-  t09_hired_evoker_and_vex --> t10_desertion
-  t09_hired_witch --> t10_desertion
-  t09_hired_ravager --> t10_desertion
-  t08_job_book_server_actions --> t10_job_book_screen
-  t09_dismissal --> t10_job_book_screen
   t08_grace_effects --> t10_job_book_screen
-  t01_screen_background_textures -.-> t10_job_book_screen
+  t09_dismissal --> t10_job_book_screen
+  g09_hired_types --> t10_mercenary_arrival
   t06_pinning_and_cancellation --> t10_mercenary_arrival
-  t07_mercenary_orders --> t10_mercenary_arrival
-  t09_hired_evoker_and_vex --> t10_mercenary_arrival
-  t09_hired_witch --> t10_mercenary_arrival
-  t09_hired_ravager --> t10_mercenary_arrival
-  t09_hired_evoker_and_vex --> t10_mercenary_overlay_layer
-  t09_hired_witch --> t10_mercenary_overlay_layer
-  t09_hired_ravager --> t10_mercenary_overlay_layer
-  t08_job_book_server_actions --> t10_mercenary_overlay_layer
+  g09_hired_types --> t10_mercenary_overlay_layer
   t01_mercenary_overlay_textures --> t10_mercenary_overlay_layer
-  t10_mercenary_arrival --> t11_balance_pass
-  t10_desertion --> t11_balance_pass
-  t10_mercenary_overlay_layer --> t11_balance_pass
-  t10_job_book_screen --> t11_balance_pass
-  t09_blacklist_and_pvp_targeting --> t11_balance_pass
+  t08_job_book_server_actions --> t10_mercenary_overlay_layer
   t06_broker_trading --> t11_balance_pass
+  t09_blacklist_and_pvp_targeting --> t11_balance_pass
+  t10_desertion --> t11_balance_pass
+  t10_job_book_screen --> t11_balance_pass
+  t10_mercenary_arrival --> t11_balance_pass
+  t10_mercenary_overlay_layer --> t11_balance_pass
+  t06_broker_trading --> t11_lang_copy_review
   t10_job_book_screen --> t11_lang_copy_review
   t10_mercenary_arrival --> t11_lang_copy_review
-  t06_pinning_and_cancellation --> t11_lang_copy_review
-  t06_broker_trading --> t11_lang_copy_review
 
   classDef programming fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3a
   classDef asset fill:#fce7f3,stroke:#be185d,color:#3b0a22
@@ -221,6 +210,8 @@ flowchart LR
 ```
 
 Colors: blue = programming, pink = asset, green = config, amber = integration.
+
+</details>
 
 ## Tasks by level
 
